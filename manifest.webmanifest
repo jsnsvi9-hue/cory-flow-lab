@@ -1,0 +1,32 @@
+{
+  "name": "量价复盘 · 成交量、Delta 与 OI",
+  "short_name": "量价复盘",
+  "description": "在本机记录价格、成交量、Delta 和持仓变化，离线复盘 K 线。",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#365ce8",
+  "background_color": "#f5f7fb",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

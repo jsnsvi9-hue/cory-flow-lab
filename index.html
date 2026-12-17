@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>量价复盘 · 成交量、Delta 与 OI</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="记录每根 K 线的开高低收、Delta、成交量和持仓变化，比较涨跌幅、振幅和每 1K 净主动量对应的价格变化。">
+<meta name="theme-color" content="#f6f8fc">
+
+
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iIzM2NUNFOCIvPjxnIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IndoaXRlIj48cGF0aCBkPSJNMTAgMTZWMzFNMjAgN1YyN00zMCAxMFYzMCIvPjwvZz48cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjYiIGhlaWdodD0iOSIgcng9IjEuNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxNyIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEyIiByeD0iMS40IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI3IiB5PSIxNCIgd2lkdGg9IjYiIGhlaWdodD0iMTIiIHJ4PSIxLjQiIGZpbGw9IiNBNEVDRjMiLz48L3N2Zz4K">
+<script>try{if(localStorage.getItem('qf-theme:'+((location.pathname||'/').replace(/\/index\.html$/i,'/')))==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--back:#f5f7fb;--paper:#fff;--ink:#18233a;--text:#354056;--muted:#697790;--hint:#8290a5;--line:#e2e7f0;--soft:#f6f8fc;--pill:#edf1f7;--accent:#345ee9;--blue:#315ce4;--tint:#edf3ff;--selected:#f1f6ff;--pos:#dc4656;--neg:#00896e;--red:#f46370;--green:#20b698;--plot:#3863f0;--grid:#dfe5ef;--shadow:0 3px 7px #25385703,0 1px 2px #25385704;--radius:16px;--num:"Inter","Helvetica Neue",Arial,"PingFang SC",sans-serif}
+[data-theme=dark]{color-scheme:dark;--back:#10141c;--paper:#191f2a;--ink:#f0f4fc;--text:#d6deee;--muted:#a1afc5;--hint:#98a7bf;--line:#2a3344;--soft:#1e2634;--pill:#101724;--accent:#85a3ff;--blue:#456df2;--tint:#253454;--selected:#212e46;--pos:#ff7c86;--neg:#49d6af;--red:#f76e7c;--green:#21b796;--plot:#84a0ff;--grid:#334054;--shadow:none}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--back);color:var(--ink);font:400 1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.4}button,input,textarea,select{font:inherit;color:inherit}button,.select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:.9rem;font-weight:500;color:var(--text);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:9px;min-height:40px;padding:0 15px;white-space:nowrap;transition:color .14s,background .14s,border-color .14s;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,.cell:focus-visible,tr:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+button:disabled{opacity:.4;pointer-events:none}button:not(:disabled):active{opacity:.78}button svg,[data-icon],.status{display:inline-flex;align-items:center;flex:none}svg{vertical-align:middle}svg.i{height:18px;width:18px}
+@media(hover:hover){button:hover{background:var(--soft);border-color:var(--hint);color:var(--accent)}.plain:hover,.icon:hover{background:var(--pill);color:var(--accent)}button.primary:hover{background:#234ecc;color:white}tr[tabindex]:hover{background:var(--soft)}}
+.icon,.plain{background:none;min-height:36px;min-width:36px;padding:0 7px;box-shadow:none;border:0;border-radius:8px}
+.primary{background:var(--blue);border:1px solid transparent;color:white;font-weight:600;box-shadow:0 2px 4px #345ee91a}
+.danger{color:var(--pos)}button.danger.filled{color:white;background:#d84455;border-color:transparent}
+.space{flex:1}.divider{width:1px;height:21px;flex:none;background:var(--line)}.subtle{color:var(--muted)}.up{color:var(--pos)}.dn{color:var(--neg)}
+.wrap{width:min(1160px,91%);margin-inline:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.headerContent,.brand,.titleBar,.heading,.actions,.panelHead,.navigator,.seg,.fileBar,h2,.tableFoot,#legend{display:flex;align-items:center}
+.headerContent{height:70px;gap:14px}.brand{gap:11px;font-size:1.24rem;letter-spacing:.03em;font-weight:750;white-space:nowrap}.headerContent .divider{margin-left:8px}
+#library{color:var(--text);font-size:.94rem;min-width:0;gap:9px}#library #current{max-width:23vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#library svg{color:var(--muted)}
+[data-icon=down] svg{width:15px;height:15px}
+#saveStatus,.status{gap:6px;display:flex;align-items:center;font-size:.82rem}#saveStatus{margin-right:3px}#saveStatus svg{width:16px}
+#theme{border:1px solid var(--line);border-radius:10px}
+.titleBar{justify-content:space-between;gap:16px;padding:30px 0 24px}
+.heading{gap:16px}h1{font-size:1.82rem;letter-spacing:.005em;font-weight:720}.actions{gap:12px}.actions .primary{padding-inline:18px}
+.select{position:relative;padding:0;overflow:hidden}.select select{position:relative;border:0;width:100%;height:100%;padding:0 30px 0 11px;background:none;appearance:none;cursor:pointer;outline-offset:-3px}.select svg{color:var(--muted)}option{background:var(--paper)}
+.select [data-icon]{position:absolute;right:10px;pointer-events:none;top:50%;transform:translateY(-50%)}
+.period{height:34px;min-height:34px;font-size:.875rem;border-radius:8px;font-weight:500}.period [data-icon=clock]{left:10px;right:auto}.period [data-icon=clock] svg{width:16px}.period select{padding-left:32px;width:auto}
+.stack{display:flex;flex-direction:column;gap:20px}.charts{display:grid;gap:20px;grid-template-columns:minmax(0,2.07fr) minmax(320px,1fr)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
+.plotPanel,.detailPanel{padding:21px 24px 18px;position:relative}
+.panelHead{min-height:35px;gap:16px;justify-content:space-between}
+h2{font-weight:670;font-size:1.09rem;white-space:nowrap;gap:9px}
+.seg{padding:3px;border-radius:9px;background:var(--pill);gap:1px;flex:none}.seg button{font-size:.86rem;box-shadow:none;background:none;color:var(--muted);font-weight:500;min-height:29px;border:0;border-radius:7px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #12274c14,0 0 1px #1a335817;color:var(--accent);font-weight:650}
+#legend{gap:18px;font-size:.83rem;color:var(--muted);height:45px}
+.key{display:inline-flex;gap:7px;align-items:center}.key .squares{height:10px;width:13px;border-radius:2px;background:linear-gradient(90deg,var(--red) 45%,transparent 45% 55%,var(--green) 55%)}.key .circle{width:17px;background:var(--plot);height:2px;position:relative}.key .circle:after{content:'';width:5px;height:5px;border:2px solid var(--plot);border-radius:50%;background:var(--paper);position:absolute;inset:0;margin:auto}
+#chart{height:212px;position:relative;touch-action:pan-y}.cell{position:absolute;top:0;bottom:0;padding:0;border:0;background:none!important;border-radius:2px;box-shadow:none}.cell:hover{border-color:transparent}#chart>svg{display:block;overflow:visible;width:100%;height:100%}
+#chart text{font:13px var(--num);fill:var(--muted)}#chart text.selected{fill:var(--accent);font-weight:700}
+#chart .window{position:absolute;inset:0}
+#plotTip{position:absolute;pointer-events:none;color:white;background:#1c2941f5;border:1px solid #ffffff10;box-shadow:0 4px 14px #111d301c;max-width:90%;border-radius:9px;padding:10px 12px;font:14px/1.62 var(--num);top:105px;z-index:3}
+.navigator{gap:5px}.navigator .icon{padding:0;min-height:30px;min-width:30px;border:1px solid var(--line);border-radius:7px}
+#which,#nRows{font:600 .85rem/1.5 var(--num);border-radius:6px;padding:2px 8px}#which{background:var(--tint);color:var(--accent)}#nRows{color:var(--muted);background:var(--soft);font-weight:500}
+#detail{display:flex;flex-direction:column;height:257px}
+.candleBox{position:relative;flex:1;min-height:160px}.candleBox>svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.quote{position:absolute;display:flex;flex-direction:column;color:var(--muted);font-size:.83rem;transform:translateY(-50%);line-height:1.4}.quote b{font:600 1.04rem/1.4 var(--num);color:var(--ink)}.quote.l{left:2%;text-align:left}.quote.r{right:2%;text-align:right}.quote b.up{color:var(--pos)}.quote b.dn{color:var(--neg)}
+.stats{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:15px 0 0}
+.stats>div{display:flex;gap:4px;font-size:.84rem;color:var(--muted);flex-direction:column;padding-left:5%}.stats>div+div{border-left:1px solid var(--line);padding-left:24%}
+.stats strong{font:600 1.24rem/1.2 var(--num)}.stats .i{width:15px;height:15px}
+.tablePanel .panelHead{padding:18px 24px;gap:20px}
+.fileBar{gap:13px}.fileBar button{font-size:.88rem}.fileBar button:last-child{margin-right:-6px}
+table{width:100%;border-collapse:collapse;font:500 .965rem var(--num);table-layout:fixed}
+th,td{padding:0 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:26px;width:11%}
+th:last-child,td:last-child{padding-right:24px;width:7%;text-align:right}
+th{height:43px;color:var(--muted);font:500 .85rem -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--soft);border-block:1px solid var(--line)}
+td{height:54px;position:relative;color:var(--text)}
+td.up,td.dn{font-weight:550}
+td:nth-child(5){font-weight:600}
+tr+tr{border-top:1px solid var(--line)}tr[tabindex]{cursor:pointer}tr.current{background:var(--selected)}
+tr.current td:first-child:before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:3px;background:var(--accent)}
+.rowLabel{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap;color:var(--ink)}.current .rowLabel{color:var(--accent)}
+.micro{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;min-width:92px}
+.track{display:inline-block;position:relative;width:46px;height:6px;background:var(--pill);border-radius:4px;overflow:hidden}.track i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px;opacity:.8}
+td .icon{color:var(--muted);margin-right:-5px}td .i{width:16px;height:16px}td .icon:focus-visible{color:var(--accent)}
+th button.plain{padding:0;min-width:20px;min-height:28px;display:inline-flex;color:inherit;font-size:inherit;gap:4px}
+th button svg.i{height:14px;width:14px}
+.tableFoot{padding:12px 24px;min-height:50px;border-top:1px solid var(--line);gap:10px;justify-content:space-between;color:var(--muted);font-size:.8125rem;line-height:1.5}
+.tableFoot button{font-size:.82rem;color:var(--muted);margin-right:-6px;min-height:30px}.tableFoot svg.i{width:15px;height:15px}
+#footStatus{padding:14px 0 20px;margin-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;color:var(--muted)}#footStatus .status{display:none}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;font-size:.94rem;color:var(--muted)}
+.empty .i{width:35px;height:35px;color:var(--hint)}#grid .empty{min-height:162px;border-top:1px solid var(--line)}
+#legend .pages{margin-left:auto;display:flex;gap:2px;align-items:center;font-variant-numeric:tabular-nums}
+.pages button{min-width:26px;min-height:30px;padding:0}.pages .i{width:16px}
+@media(min-width:861px) and (max-width:1050px){.wrap{width:95%}.charts{gap:14px}.plotPanel,.detailPanel{padding-inline:18px}.track{width:26px}.micro{min-width:70px;gap:5px}td,th{padding-inline:5px}.seg button{padding-inline:10px}td:first-child,th:first-child{padding-left:18px}.rowLabel{gap:7px}}
+
+dialog{padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px #10193433;width:min(480px,calc(100vw - 30px));max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#101d3566;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}
+.modalHead,.buttonRow,.fieldTop,.groupItem,.preview{display:flex;align-items:center;gap:8px}.modalHead{padding:19px 23px 12px;justify-content:space-between;background:var(--paper);position:sticky;top:0;z-index:4}.modalHead .icon{margin-right:-6px}.modalHead h2{font-size:1.18rem}
+.inner{padding:4px 24px 23px}.inner p{color:var(--muted);font-size:.9rem;line-height:1.68}.inner p:not(:first-child){margin-top:12px}.inner b{color:var(--text)}.formGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin:14px 0}
+.field{display:block;color:var(--text);font-size:.9rem;font-weight:500;min-width:0}.field .label,.fieldTop{min-height:27px;display:flex;align-items:center;padding-bottom:5px}.fieldTop{justify-content:space-between}
+input,textarea,.field .select{display:block;min-width:0;width:100%;font-size:1rem;font-weight:450;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:9px 12px;outline:none;font-variant-numeric:tabular-nums}input:focus,textarea:focus,.field .select:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+textarea{resize:vertical;line-height:1.5;word-break:normal}::placeholder{color:var(--hint)}.field .select{padding:0;height:44px}.inner .seg button{font-size:.825rem;min-height:27px;padding-inline:10px}.dInput{position:relative;display:flex;align-items:center}.dInput input{padding-right:56px}.dUnit{position:absolute;right:13px;color:var(--muted);font-size:.9rem}
+.err{color:var(--pos);font-size:.88rem;margin:11px 0 0}.err:empty{display:none}
+.note{font-size:.8125rem;color:var(--muted);margin:8px 0}.note button{font-size:inherit;min-height:auto;color:var(--accent);padding:0}
+.preview{background:var(--soft);border-radius:11px;justify-content:space-between;padding:13px 14px;margin:17px 0 9px}.preview label{font-size:.8rem;color:var(--muted)}.preview b{font:600 1rem/1.7 var(--num);display:block}
+.buttonRow{margin-top:19px;justify-content:flex-end}.buttonRow button{min-height:42px}.buttonRow>.primary{min-width:98px}
+.groupItem{padding:9px 0;gap:5px}.groupItem+.groupItem{border-top:1px solid var(--line)}.groupItem .groupPick{flex:1;min-width:0;justify-content:flex-start;padding:9px;gap:11px;text-align:left;max-width:100%}.groupPick.selected{color:var(--accent);background:var(--tint)}.groupPick span{display:block;overflow:hidden;text-overflow:ellipsis}.groupPick em{display:block;font-size:.81rem;font-weight:400;font-style:normal;color:var(--muted)}.groupItem>.icon{color:var(--muted)}
+.inner .block{width:100%;margin-top:15px}.inner input[type=file]{display:none}.rules{margin:0}.rules dt{font-weight:650;font-size:.94rem}.rules dd{margin:3px 0 14px;font-size:.9rem;line-height:1.6;color:var(--muted)}
+#toast{position:fixed;z-index:2;padding:11px 18px;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:12px;color:white;font-size:.9rem;background:#182339;max-width:90%;box-shadow:0 8px 26px #0c163529;white-space:nowrap}#toast button{color:#abc3ff;min-height:auto;margin-left:8px}.hidden,[hidden]{display:none!important}
+@media(max-width:860px){
+  .wrap{width:94%}.charts{grid-template-columns:1fr;gap:14px}.detailPanel{display:none}.titleBar{padding:21px 0 18px}
+  .desk,#saveStatus,.track{display:none}.micro{min-width:0;display:inline}
+  #footStatus .status{display:flex}.headerContent{height:62px;gap:8px}
+  .tablePanel .panelHead{gap:12px}.panelHead{min-height:32px}.stack{gap:15px}
+  th,td{padding-inline:10px}td:first-child,th:first-child{width:15%;padding-left:20px}.rowLabel{gap:8px}
+  .calc th:nth-child(5),.calc td:nth-child(5){padding-right:24px}
+  .raw th:last-of-type,.raw td:last-of-type{display:none}.raw th:nth-child(6),.raw td:nth-child(6){padding-right:20px}
+  #legend{margin-top:2px}.heading{gap:10px}h1{font-size:1.55rem}.actions{gap:8px}
+  .plotPanel{padding:17px 20px 14px}#chart{height:190px}
+}
+@media(max-width:650px){
+  .wrap{width:calc(100% - 28px)}.headerContent{height:57px;gap:7px}
+  .headerContent .divider{margin:0 1px 0 5px;height:18px}.brand{gap:7px;font-size:1.05rem;letter-spacing:0}.brand img{width:29px;height:29px}#library{gap:5px;font-size:.86rem;padding-inline:4px}
+  #library [data-icon=layers]{display:none}#library #current{max-width:31vw}
+  #theme,#help{border:0;padding:0;min-width:32px;min-height:36px}.headerContent #theme svg{width:19px;height:19px}
+  .titleBar{flex-wrap:wrap;gap:11px 8px;padding:18px 1px 13px}
+  h1{font-size:1.34rem}.heading{gap:9px}
+  .period{min-height:30px;height:30px;font-size:.82rem}
+  .period [data-icon=clock]{display:none}.period select{padding:0 20px 0 8px}.period [data-icon=down]{right:5px}
+  .actions .primary,.actions button{font-size:.86rem;gap:5px;min-height:37px;padding:0 10px}.actions button svg.i{width:16px}
+  .actions #new{display:none}.stack{gap:13px}.tablePanel{order:-1}
+  .panel{border-radius:14px}.panelHead,.tablePanel .panelHead{padding:11px 12px;gap:7px}
+  .plotPanel{padding:0 13px 11px}.plotPanel .panelHead{padding:14px 0 5px}
+  h2{font-size:1rem;gap:5px}
+  #nRows{display:none}
+  .seg{padding:3px}.seg button{min-height:27px;font-size:.8rem;padding-inline:9px}
+  .fileBar{gap:5px}.fileBar button{font-size:.81rem;min-width:31px;gap:4px;min-height:34px;padding:0 4px}.fileBar button svg.i{height:16px;width:16px}
+  .fileBar button:last-child{margin-right:-3px}.tableFoot{padding:10px 12px;line-height:1.5;gap:5px;min-height:42px}
+  #hint{font-size:.78rem;flex:1}#formula{min-width:0;gap:3px;font-size:.78rem;padding:0 2px;margin-right:0}#formula svg.i{width:14px}
+  #legend{font-size:.785rem;height:35px;gap:11px}.key{gap:5px}#chart{height:166px}#chart text{font-size:12px}
+  table{font-size:.875rem}
+  th,td{padding-inline:2px;letter-spacing:-.02em}th{font-size:.8rem;height:36px}td{height:47px}th:first-child,td:first-child{width:14%;padding-left:12px}.rowLabel{gap:5px}
+  .calc td:nth-child(2),.calc th:nth-child(2){width:17%}
+  .calc td:nth-child(3),.calc th:nth-child(3){width:22%}
+  .calc td:nth-child(4),.calc th:nth-child(4){width:18%}
+  .calc th:nth-child(5),.calc td:nth-child(5){padding-right:12px;width:29%}
+  .raw{font-size:.84rem}.raw .rowLabel svg,.raw td:nth-child(6),.raw th:nth-child(6){display:none}.raw th:nth-child(5),.raw td:nth-child(5){padding-right:12px;width:24%}
+  .raw th:first-child,.raw td:first-child{width:12%}
+  tr .i{width:12px!important;height:12px!important}
+  .tableFoot #hint button{font-size:inherit;color:var(--accent);gap:4px;min-height:24px;padding:0 1px}
+  #footStatus{padding:10px 0 18px}
+  dialog{margin:auto 0 0;max-height:94dvh;width:100%;max-width:none;border-radius:19px 19px 0 0;border:0}
+  .modalHead{padding:14px 18px 10px}.inner{padding:4px 18px calc(20px + env(safe-area-inset-bottom))}
+  .buttonRow{gap:6px}.buttonRow button{padding-inline:12px}
+}
+@media(max-width:390px){
+ .wrap{width:calc(100% - 20px)}.fileBar button span:not([data-icon]){display:none}
+ .seg button{padding-inline:7px}td,th{font-size:.81rem}th{font-size:.77rem}.rowLabel svg{display:none}
+ .calc th:nth-child(5),.calc td:nth-child(5){padding-right:8px}td:first-child,th:first-child{padding-left:10px}
+ .headerContent{gap:4px}#library #current{max-width:27vw}
+ #metrics button{font-size:.765rem;padding-inline:7px}h1{font-size:1.22rem}
+}
+@media(max-width:350px){.plotPanel .panelHead{flex-wrap:wrap}.actions .primary{padding-inline:7px;font-size:.81rem}.heading{gap:5px}h1{font-size:1.12rem}.tableFoot #formula{display:none}.tablePanel .panelHead{gap:4px}.fileBar{gap:0}#help{display:inline-flex}.calc td{font-size:.75rem}.raw td{font-size:.74rem}.buttonRow button{min-width:0!important;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#grid.long{max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain}
+#grid.long thead{position:sticky;top:0;z-index:1}
+.mobileRanges{display:none}
+#hint button{color:var(--accent);font-weight:500;font-size:.83rem;padding:0 2px;min-height:26px}
+@media(max-width:860px){
+ .mobileRanges{display:flex;justify-content:center;align-items:center;font-size:.87rem;color:var(--muted);gap:6px;flex-wrap:wrap}
+ .mobileRanges span{font-weight:600}
+}
+@media(min-width:360px) and (max-width:390px){
+ .fileBar button span:not([data-icon]){display:inline}
+ td{font-size:.875rem}.rowLabel svg{display:inline-block;width:8px;height:21px}.rowLabel{gap:4px}
+ .fileBar{gap:3px}.fileBar button{gap:3px;font-size:.78rem}
+}
+/* Order flow columns and the compact phone layout */
+#offline{font-size:.81rem;border-color:transparent;background:var(--tint);color:var(--accent);min-height:34px;gap:5px;padding:0 9px;box-shadow:none}
+#offline .i{width:15px;height:15px}
+#offline[data-ready=true]{background:color-mix(in srgb,var(--neg) 9%,var(--paper));color:var(--neg)}
+#offlinePanel .deviceState{background:var(--soft);padding:12px 14px;border-radius:10px;color:var(--text);display:flex;align-items:center;gap:8px;line-height:1.6;font-size:.9rem}
+.deviceState .i{flex:none;color:var(--accent)}
+#offlinePanel h3{font-size:1rem;margin:20px 0 7px;padding-top:16px;border-top:1px solid var(--line)}
+#offlinePanel .actions{margin-top:12px;gap:8px;flex-wrap:wrap}
+#offlinePanel .actions button{flex:1;min-width:0;font-size:.85rem;padding:0 10px}
+#offlinePanel a{color:var(--accent);text-underline-offset:3px}
+#offlinePanel p{margin-top:8px}
+#offlinePanel [hidden]{display:none}
+.barChoice{position:relative;color:var(--text);background:var(--soft);border-radius:7px;padding-left:8px;border:1px solid var(--line);gap:0}
+.barChoice select{appearance:none;background:none;cursor:pointer;padding:0 23px 0 28px;margin-left:-22px;border:0;height:29px;font-weight:550}
+.barChoice .i{pointer-events:none;position:absolute;width:15px;right:5px}
+.barChoice .squares{pointer-events:none}.key .squares.volMark{background:#9871ee}
+.flow small{display:none}.chgPct{display:block;font-size:.78rem;margin-top:2px;font-weight:500}
+.field .label small{font-size:.76rem;font-weight:400;color:var(--muted);margin-left:6px}
+.fieldTop>.label{font-size:.86rem;color:var(--muted)}
+.formGrid.amounts{margin:3px 0 1px}
+.amounts .dInput input{padding-right:26px}
+.valNote{padding:0;flex-wrap:wrap;gap:0}
+#flip{font-size:.84rem;padding:0 5px;min-height:36px;color:var(--accent)}
+.oiSummary{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#rowForm .preview{margin-top:11px}
+@media(min-width:861px){
+ #grid tr>:first-child{width:9%}#grid tr>:last-child{width:6%}
+ #grid tr>.diff{width:12%}#grid .track{width:29px}#grid .micro{min-width:70px;gap:6px}
+ #grid .calc tr>:nth-child(5){width:14%}
+}
+@media(min-width:861px) and (max-width:1050px){
+ #grid .track{display:none}#grid td{font-size:.9rem}#grid th{font-size:.8rem}#grid .micro{min-width:0}
+ #grid tr>:last-child{padding-right:15px}.headerContent{gap:8px}
+}
+@media(max-width:860px){
+ #grid table,#grid tbody,#grid thead{display:block;width:100%}
+ #grid tr{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));padding:0 13px;align-items:stretch}
+ #grid thead tr{background:var(--soft);border-block:1px solid var(--line)}
+ #grid tr>:nth-child(-n+5){display:flex;align-items:center;justify-content:flex-end;height:auto;min-height:38px;width:auto;padding:0;border:none;min-width:0}
+ #grid tr>:first-child{justify-content:flex-start;grid-column:span 13}
+ #grid tr>:nth-child(2){grid-column:span 17}
+ #grid tr>:nth-child(3){grid-column:span 22}
+ #grid tr>:nth-child(4){grid-column:span 19}
+ #grid tr>:nth-child(5){grid-column:span 29}
+ #grid .raw tr>:first-child{grid-column:span 12}
+ #grid .raw tr>:nth-child(n+2):nth-child(-n+5){grid-column:span 22}
+ #grid td.flow{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:3px 5px;grid-column:span 30;width:auto;min-width:0;height:auto;padding:0 0 10px;font-size:.84rem;font-weight:500;line-height:1.25}
+ #grid td.flow.oi{grid-column:span 27}
+ #grid td.flow.diff{grid-column:span 43;justify-content:flex-end}
+ #grid td.flow small{display:inline;color:var(--muted);font-size:.77rem;font-weight:400}
+ #grid td.flow span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #grid td.flow .chgPct{display:inline;margin:0;font-size:.78rem}
+ #grid tbody tr{position:relative}#grid tr.current td:first-child:before{display:none}
+ #grid tr.current:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}
+ #grid .rowLabel{font-size:inherit;letter-spacing:-.025em}
+ #grid tr[data-row]:has(td:first-child:nth-last-child(9)) .flow{letter-spacing:-.018em}
+ #legend{white-space:nowrap}
+}
+@media(max-width:650px){
+ #legend{height:42px;gap:9px}.headerContent{gap:4px}
+ #offline{font-size:.75rem;padding:0 7px;gap:3px;flex:none}
+ #offline [data-icon]{display:none}#library #current{max-width:22vw}
+ #grid tr{padding-inline:11px}#grid td.flow{font-size:.795rem}
+ #grid td.flow .chgPct,#grid td.flow small{font-size:.73rem}
+ .formGrid{gap:9px 12px;margin:9px 0}.amounts .dInput input{padding-left:8px}
+ .amounts .dInput input::placeholder{font-size:.86rem}
+ .amounts .dUnit{right:8px}
+ .oiSummary{font-size:.81rem}
+ .inner .preview{padding:10px 11px}
+ .mobileRanges{font-size:.81rem}
+ #legend .pages{font-size:.76rem}#legend .pages button{width:25px;min-width:25px;padding:0}
+}
+@media(max-width:390px){
+ #grid tr{padding-inline:8px}#grid td.flow{font-size:.77rem;gap:3px}
+ #grid td.flow .chgPct,#grid td.flow small{font-size:.71rem}
+ .headerContent .divider{display:none}.brand{gap:5px}#library #current{max-width:20vw}
+ #legend{gap:5px}.barChoice select{padding-right:18px}
+}
+@media(max-width:359px){
+ #grid td.flow{flex-direction:column;align-items:flex-start}
+ #grid td.flow.diff{align-items:flex-end;justify-content:flex-start}
+ #grid td.flow .chgPct{position:absolute;bottom:10px;left:1px}
+ #grid td.flow.diff:has(.chgPct){font-size:.74rem}
+ #grid tr td.flow.diff{flex-direction:row;justify-content:flex-end;align-content:flex-start}
+ #grid tr td.flow.diff small{width:100%;text-align:right}
+ #grid tr td.flow.diff .chgPct{position:static}
+ #offline{font-size:.7rem;padding-inline:4px}.brand{font-size:.92rem}.brand img{width:23px;height:23px}
+ #legend{font-size:.72rem;flex-wrap:wrap;height:auto;min-height:46px}#legend .pages{font-size:.7rem}
+}
+</style>
+
+
+</head>
+<body>
+<header>
+  <div class="wrap headerContent">
+    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iIzM2NUNFOCIvPjxnIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IndoaXRlIj48cGF0aCBkPSJNMTAgMTZWMzFNMjAgN1YyN00zMCAxMFYzMCIvPjwvZz48cmVjdCB4PSI3IiB5PSIxOSIgd2lkdGg9IjYiIGhlaWdodD0iOSIgcng9IjEuNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxNyIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEyIiByeD0iMS40IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI3IiB5PSIxNCIgd2lkdGg9IjYiIGhlaWdodD0iMTIiIHJ4PSIxLjQiIGZpbGw9IiNBNEVDRjMiLz48L3N2Zz4K" width="34" height="34" alt=""><span>量价复盘</span></div>
+    <i class="divider"></i>
+    <button id="library" class="plain" title="切换复盘或管理记录"><span data-icon="layers"></span><span id="current"></span><span data-icon="down"></span></button>
+    <div class="space"></div>
+    <span id="saveStatus" class="subtle"></span>
+    <button id="offline" aria-label="离线使用、安装和备份" title="离线使用、安装和备份"><span data-icon="download"></span><span id="offlineLabel">离线使用</span></button>
+    <button id="help" class="plain" aria-label="计算说明"><span data-icon="help"></span><span class="desk">计算说明</span></button>
+    <button class="icon" id="theme" aria-label="切换深浅色"></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="titleBar">
+    <div class="heading"><h1>价格推动效率</h1><label class="select period"><span data-icon="clock"></span><select id="period" aria-label="K 线周期"></select><span data-icon="down"></span></label></div>
+    <div class="actions">
+      <button id="new"><span data-icon="folder"></span><span>新建复盘</span></button>
+      <button id="add" class="primary"><span data-icon="plus"></span>添加 K 线</button>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="charts">
+      <section class="panel plotPanel">
+        <div class="panelHead">
+          <h2>量价对照</h2>
+          <div class="seg" id="metrics" aria-label="折线指标">
+            <button data-metric="ret">涨跌幅</button><button data-metric="amp">振幅</button><button data-metric="eff">每 1K 涨跌</button>
+          </div>
+        </div>
+        <div id="legend"></div>
+        <div id="chart"></div>
+        <div id="plotTip" hidden></div>
+      </section>
+      <section class="panel detailPanel">
+        <div class="panelHead">
+          <h2>单根明细 <span id="which"></span></h2>
+          <div class="navigator"><button class="icon" id="prev" aria-label="上一根"><span data-icon="left"></span></button><button class="icon" id="next" aria-label="下一根"><span data-icon="right"></span></button></div>
+        </div>
+        <div id="detail"></div>
+      </section>
+    </div>
+    <section class="panel tablePanel">
+      <div class="panelHead">
+        <h2>逐根数据<span id="nRows"></span></h2>
+        <div class="seg" id="views" aria-label="数据视图">
+          <button data-view="calc">指标</button><button data-view="raw">原始数据</button>
+        </div>
+        <div class="space"></div>
+        <div class="fileBar">
+          <button id="import" class="plain" aria-label="批量导入"><span data-icon="upload"></span><span>导入</span></button>
+          <button id="export" class="plain" aria-label="导出 CSV"><span data-icon="download"></span><span>导出</span></button>
+        </div>
+      </div>
+      <div id="grid"></div>
+      <div class="tableFoot">
+        <span id="hint"></span>
+        <button class="plain" id="formula"><span data-icon="info"></span>指标说明</button>
+      </div>
+    </section>
+  </div>
+  <div id="footStatus"></div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const Calc=(()=>{
+  // Stored rows: O, H, L, C, signed Delta, [volume, end OI, optional explicit starting OI].
+  const demo=()=>[
+    [100,100.40,96.60,97,-8000,85000,372000,368000],
+    [97,97.77,94.80,95.06,-12000,104000,379500,null],
+    [95.06,95.56,93.72,94.30,-18000,127500,381600,null],
+    [94.30,94.83,92.56,94.11,-25000,198000,374300,null],
+    [94.11,95.06,93.05,94.58,-16000,152000,370100,null]
+  ];
+  function num(v){
+    let a=String(v??'').trim().replace(/[\u2212－]/g,'-').replace(/＋/g,'+').replace(/，/g,',');
+    if (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(a)) a=a.replaceAll(',','');
+    if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(a))return NaN;
+    const n=Number(a);
+    return Number.isFinite(n)?n:NaN;
+  }
+  function delta(input,unit=1){
+    const text=String(input??'').trim(),suffix=text.slice(-1).toLowerCase();
+    const mul=({k:1e3,m:1e6,b:1e9})[suffix];
+    const n=mul?num(text.slice(0,-1))*mul:num(text)*unit;
+    return Number.isFinite(n)?Number(n.toPrecision(15)):NaN;
+  }
+  function optional(v,unit=1){
+    return ['','—','-','--'].includes(String(v??'').trim())?null:delta(v,unit);
+  }
+  function check(r){
+    if(!Array.isArray(r)||r.length<5||r.length>8||r.slice(0,4).some(n=>!Number.isFinite(n)||n<=0))return '开、高、低、收都要填大于 0 的价格';
+    const [o,h,l,c,d,v,oi,base]=r;
+    if(h<Math.max(o,l,c))return '最高价不能低于开盘价、收盘价或最低价';
+    if(l>Math.min(o,c))return '最低价不能高于开盘价或收盘价';
+    if(!Number.isFinite(d))return '请填写 Delta，净买入为正，净卖出为负';
+    if(v!=null&&(!Number.isFinite(v)||v<0))return '成交量应为 0 或正数，也可以留空';
+    if(v!=null&&v<Math.abs(d))return '成交量小于 |Delta|，请核对成交量、Delta 和单位';
+    if([oi,base].some(n=>n!=null&&(!Number.isFinite(n)||n<0)))return '持仓量应为 0 或正数，也可以留空';
+    if(!Object.values(calc(r)).every(v=>v===null||Number.isFinite(v)))return '数值超出了计算范围';
+    return '';
+  }
+  function calc([o,h,l,c,d,vol=null,oi=null,base=null],prior=null){
+    const ret=(c-o)/o*100;
+    const opening=base??prior;
+    const diff=oi==null||opening==null?null:Number((oi-opening).toPrecision(14));
+    const oiPct=diff!==null&&opening>0?diff/opening*100:null;
+    return {o,h,l,c,d,ret,amp:(h-l)/o*100,up:(h-o)/o*100,dn:(l-o)/o*100,eff:d===0?null:ret/(Math.abs(d)/1000),vol,oi,opening,diff,oiPct};
+  }
+  const series=rows=>rows.map((r,i)=>calc(r,rows[i-1]?.[6]??null));
+  function parse(text,unit){
+    const lines=text.replace(/^\ufeff/,'').trim().split(/\r?\n/).map(l=>l.replace(/^ +| +$/g,'')).filter(l=>l.trim());
+    if(!lines.length)throw Error('请粘贴数据或选择 CSV 文件');
+    const rows=[];
+    const fmtHeader=/序号|开盘|(^|[,\s])open([,\s]|$)|delta|Δ/i;
+    let own=false;
+    lines.forEach((line,i)=>{
+      if(i===0&&fmtHeader.test(line)){
+        if(line.includes('Delta(原值)')){own=line.includes('成交量(原值)')?'v2':'v1';unit=1;}
+        return;
+      }
+      const delim=line.includes('\t')?/\t/:/[，,;；]/.test(line)?/\s*[,，;；]\s*/:/\s+/;
+      const a=line.split(delim).map(x=>x.trim().replace(/^"|"$/g,''));
+      if(/^K\d+$/i.test(a[0]))a.shift();
+      if(a.length<5||(!own&&a.length>8))throw Error('第 '+(i+1)+' 行需要 5 至 8 列，顺序为开、高、低、收、Delta、成交量、收盘 OI、期初 OI');
+      const r=[...a.slice(0,4).map(num),delta(a[4],unit)];
+      if(own!=='v1'&&a.length>5)r.push(...[a[5],a[6],a[7]].map(v=>optional(v,unit)));
+      if(!own||own==='v2')while(r.length>5&&r.at(-1)===null)r.pop();
+      const error=check(r);
+      if(error)throw Error('第 '+(i+1)+' 行 · '+error);
+      rows.push(r);
+    });
+    if(!rows.length)throw Error('没有找到有效数据行');
+    return rows;
+  }
+  function csv(rows){
+    const cols=['序号','开盘价','最高价','最低价','收盘价','Delta(原值)','成交量(原值)','收盘OI(原值)','期初OI(手填原值)','涨跌幅(%)','振幅(%)','每1K涨跌(%)','最大上行(%)','最大下行(%)','OI变化(原值)','OI变化率(%)'];
+    return '\uFEFF'+[cols.join(','),...series(rows).map(({ret,amp,eff,up,dn,diff,oiPct},i)=>{
+      const r=rows[i];
+      return ['K'+(i+1),...r.slice(0,5),r[5]??'',r[6]??'',r[7]??'',...[ret,amp,eff,up,dn,diff,oiPct].map(v=>v===null?'':Number(v.toFixed(10)))].join(',');
+    })].join('\r\n');
+  }
+  function restore(text,current,periods){
+    const data=JSON.parse(text);
+    if(data?.format!=='cory-flow-backup'||data.version!==2||!Array.isArray(data.books)||!Number.isInteger(data.index)||!data.books[data.index])throw Error();
+    const seen=new Set(current.map(b=>b.period+'|'+b.name));
+    const books=data.books.map(b=>{
+      if(typeof b?.name!=='string'||!b.name.trim()||!periods.includes(b.period)||!Array.isArray(b.rows)||b.rows.length>2000||b.rows.some(r=>check(r)))throw Error();
+      const base=b.name.trim().slice(0,32);
+      let name=base,n=1;
+      while(seen.has(b.period+'|'+name)){
+        const suffix=' · 恢复'+(n===1?'':n);n++;
+        name=base.slice(0,32-suffix.length)+suffix;
+      }
+      seen.add(b.period+'|'+name);
+      return {name,period:b.period,rows:b.rows,demo:b.demo===true};
+    });
+    return {books,index:data.index};
+  }
+  return {restore,demo,num,delta,optional,check,calc,series,parse,csv};
+})();
+if(typeof module!=='undefined')module.exports=Calc;
+
+</script>
+<script>
+'use strict';
+const $=sel=>document.querySelector(sel);
+const paths={
+  layers:'m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3.1 3.1 0 0 1 6.1.6c0 2.4-3.1 2.5-3.1 4.6 M12 17h.01',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1.5v2 M12 20.5v2M1.5 12h2M20.5 12h2 M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4',
+  moon:'M20.8 14A9 9 0 1 1 10 3.2 7.4 7.4 0 0 0 20.8 14Z',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6.8v5.4l3.6 2',
+  down:'m6 9 6 6 6-6',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
+  plus:'M12 4v16M4 12h16',close:'M6 6l12 12M6 18 18 6',
+  folder:'M4 5h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M9 13.5h6M12 10.5v6',
+  upload:'M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4 M12 15V3M7.5 7.5 12 3l4.5 4.5',
+  download:'M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4 M12 3v12m-4.5-4.5L12 15l4.5-4.5',
+  edit:'m4 15 11.6-11.6a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9 20l-6 1z M14 5l5 5',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5m0-9h.01',
+  done:'M20 6 9 17l-5-5',
+  save:'M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h8V3M8 21v-7h8v7',
+  reset:'M3 11A9 9 0 1 1 6 19 M3 4v7h7',
+  chart:'M4 4v16h17 M7 14l4-4 3 3 6-7'
+};
+const icon=k=>`<svg class="i" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const esc=x=>String(x).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const tones=v=>v>0?'up':v<0?'dn':'';
+const paint=v=>v>0?'var(--red)':v<0?'var(--green)':'var(--hint)';
+const short=(v,dp=2)=>Number(v.toFixed(dp)).toString();
+const price=x=>x>=1e8||x<.00001?Number(x.toPrecision(6)).toString():x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:false});
+function pct(v,n=2,sign=true){
+  if(v===null)return '—';
+  const label=Math.abs(v).toFixed(n);
+  if(v!==0&&Number(label)===0)return (v>0?'<':'>−')+Math.pow(10,-n).toFixed(n)+'%';
+  return (v<0?'−':v>0&&sign?'+':'')+label+'%';
+}
+function unsigned(v){return fmtD(v).replace(/^\+/,'')}
+function fmtD(v){
+  if(v==null)return '—';
+  const a=Math.abs(v);
+  const [m,u]=a>=1e9?[1e9,'B']:a>=1e6?[1e6,'M']:a>=1e3?[1e3,'K']:[1,''];
+  return (v<0?'−':v>0?'+':'')+(a>0&&a<.01?Number(a.toPrecision(2)).toString():short(a/m,2))+u;
+}
+const periods=['1 分钟','5 分钟','15 分钟','30 分钟','1 小时','2 小时','4 小时','6 小时','8 小时','12 小时','日线','周线'];
+const options=p=>periods.map(t=>`<option ${t===p?'selected':''}>${t}</option>`).join('');
+const journalFolder=(location.pathname||'/').replace(/\/index\.html$/i,'/');
+const KEY='flow-kline-journal-v1:'+journalFolder;
+const makeDemo=()=>({name:'示例数据',period:'4 小时',demo:true,rows:Calc.demo()});
+let state={index:0,books:[makeDemo()]},safe=true,locked=false;
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+    const saved=JSON.parse(raw);
+    if(!saved.books?.[saved.index]||!saved.books.every(b=>typeof b.name==='string'&&periods.includes(b.period)&&Array.isArray(b.rows)&&b.rows.every(r=>!Calc.check(r))))throw Error();
+    state=saved;
+    // Update only the exact, unmodified five-bar illustration.
+    const plain=Calc.demo().map(r=>r.slice(0,5));
+    for(const b of state.books)if(b.demo&&JSON.stringify(b.rows)===JSON.stringify(plain))b.rows=Calc.demo();
+  }
+}catch{safe=false;locked=true}
+const book=()=>state.books[state.index];
+let bar='d';const barNames={d:'Delta',vol:'成交量',diff:'ΔOI'};const barVal=r=>bar==='vol'?unsigned(r.vol):fmtD(r[bar]);
+let selected=book().rows.length-1,metric='ret',view='calc',rows=[],timer,unit=1000;
+const metricNames={ret:'涨跌幅',amp:'振幅',eff:'每 1K 涨跌'};
+const modal=$('#modal');
+function store(){
+  if(!locked)try{localStorage.setItem(KEY,JSON.stringify(state));safe=true}catch{safe=false}
+  const msg=safe?icon('save')+'已保存到本机':icon('info')+'无法保存，请导出';
+  $('#saveStatus').innerHTML=msg;
+  $('#footStatus').innerHTML=`<span class="status">${msg}</span>`;
+}
+function toast(message,undo){
+  clearTimeout(timer);
+  const t=$('#toast');t.innerHTML=esc(message)+(undo?'<button class="plain">撤销</button>':'');
+  t.hidden=false;
+  if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()};
+  timer=setTimeout(()=>t.hidden=true,undo?6000:2600);
+}
+function render(){
+  const b=book();
+  rows=Calc.series(b.rows);
+  selected=rows.length?Math.min(Math.max(selected,0),rows.length-1):-1;
+  $('#current').textContent=b.name;
+  $('#period').innerHTML=options(b.period);
+  $('#nRows').textContent=rows.length+' 根';
+  $('#export').disabled=!rows.length;
+  $('#hint').innerHTML=b.demo?'示例为模拟数据。<button type="button" class="plain" id="blank">新建空白复盘</button>':'按录入顺序排列，点一行查看或编辑。';
+  if($('#blank'))$('#blank').onclick=()=>createBook();
+  for(const sel of ['#views','#metrics'])document.querySelectorAll(sel+' button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.metric===metric||el.dataset.view===view)));
+  renderGrid();renderChart();renderDetail();
+}
+function commit(){store();render()}
+function spark(r){
+  const y=x=>r.h===r.l?12:1+22*(r.h-x)/(r.h-r.l);
+  const t=Math.min(y(r.c),y(r.o)),b=Math.max(y(r.c),y(r.o));
+  return `<svg aria-hidden="true" width="10" height="25" viewBox="0 0 10 25"><path d="M5 1v22" stroke="${paint(r.ret)}" stroke-width="1.4"/><rect x="1" width="8" rx="1" y="${t}" height="${Math.max(1.7,b-t)}" fill="${paint(r.ret)}"/></svg>`;
+}
+function renderGrid(){
+ const grid=$('#grid');
+ grid.classList.toggle('long',rows.length>10);
+ if(!rows.length){
+    grid.innerHTML=`<div class="empty">还没有数据，按时间先后录入第一根 K 线。<button class="primary" id="first">${icon('plus')}添加 K 线</button></div>`;$('#first').onclick=()=>editor();return;
+ }
+ const maxAmp=Math.max(...rows.map(r=>r.amp))||1;
+ const th=(s,cls='')=>'<th scope="col" class="'+cls+'">'+s+'</th>';
+ const fields=view==='calc'?['Delta','涨跌幅','振幅','每 1K 涨跌']:['开盘价','最高价','最低价','收盘价'];
+ const names=fields.map(s=>th(s==='每 1K 涨跌'?`<button class="plain" id="aboutEff">每 1K 涨跌<span class="desk">${icon('info')}</span></button>`:s)).join('');
+ const html=rows.map((r,i)=>{
+    function td(v,s,cls=''){return `<td class="${tones(v)} ${cls}">${s}</td>`}
+    const a=`<span class="micro"><span class="track"><i style="width:${r.amp/maxAmp*100}%"></i></span>${pct(r.amp,2,false)}</span>`;
+    const cells=view==='calc'?td(r.d,fmtD(r.d))+td(r.ret,pct(r.ret))+td(0,a)+td(r.eff,pct(r.eff,3)):
+     [r.o,r.h,r.l,r.c].map(v=>td(0,price(v))).join('');
+    const label=(s,x)=>`<small>${s}</small><span>${x}</span>`;
+    const extra=td(0,label('成交量',unsigned(r.vol)),'flow volume')+td(0,label('OI',unsigned(r.oi)),'flow oi')
+       +td(r.diff,label('ΔOI',fmtD(r.diff))+(r.oiPct===null?'':`<span class="chgPct">${pct(r.oiPct)}</span>`),'flow diff');
+    return `<tr data-row="${i}" class="${i===selected?'current':''}" tabindex="0" aria-label="K${i+1}，编辑数据"><td><span class="rowLabel">${spark(r)}K${i+1}</span></td>${cells}${extra}<td class="desk"><button class="icon" aria-label="编辑 K${i+1}">${icon('edit')}</button></td></tr>`;
+ }).join('');
+ grid.innerHTML=`<table class="${view}"><thead><tr>${th('序号')}${names}${th('成交量','volume desk')}${th('收盘 OI','oi desk')}${th('OI 变化','diff desk')}${th('操作','desk')}</tr></thead><tbody>${html}</tbody></table>`;
+ if($('#aboutEff'))$('#aboutEff').onclick=help;
+ grid.querySelectorAll('tr[data-row]').forEach(el=>{
+   const i=Number(el.dataset.row);
+   el.onclick=()=>{select(i);editor(i)};
+   el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}};
+ });
+ fitColumns();
+ scrollRow();
+}
+function scrollRow(){
+ const grid=$('#grid'),item=grid.querySelector('tr.current');
+ if(!item||!grid.classList.contains('long'))return;
+ const h=grid.querySelector('thead').clientHeight;
+ const y=item.getBoundingClientRect().top-grid.getBoundingClientRect().top;
+ if(y<h)grid.scrollTop+=y-h;
+ else if(y+item.clientHeight>grid.clientHeight)grid.scrollTop+=y+item.clientHeight-grid.clientHeight;
+}
+function fitColumns(){
+ const cells=[...document.querySelectorAll('tbody td:not(:first-child):not(.desk):not(.flow)')].filter(c=>c.textContent.length>=7);
+ for(const cell of cells){
+    cell.style.fontSize='';
+    if(cell.clientWidth&&cell.scrollWidth>cell.clientWidth){
+      const font=parseFloat(getComputedStyle(cell).fontSize);
+      cell.style.fontSize=Math.max(12,Math.floor(font*cell.clientWidth/cell.scrollWidth)-1)+'px';
+      if(cell.scrollWidth>cell.clientWidth){
+        cell.style.overflowWrap='anywhere';cell.style.whiteSpace='normal';
+      }
+    }
+ }
+}
+function select(i){
+ if(!rows[i])return;
+ selected=i;
+ document.querySelectorAll('[data-row]').forEach(el=>el.classList.toggle('current',Number(el.dataset.row)===i));
+ scrollRow();renderChart();renderDetail();
+}
+function candle(r){
+ const eq=r.h===r.l,top=27,bottom=165;
+ const y=v=>eq?96:top+(r.h-v)/(r.h-r.l)*(bottom-top);
+ const start=Math.min(y(r.o),y(r.c)),end=Math.max(y(r.o),y(r.c));
+ const openUpper=r.o>r.c;
+ let oY=y(r.o),cY=y(r.c);
+ if(end-start<53){
+    const center=Math.min(137,Math.max(55,(start+end)/2));
+    oY=center+(openUpper?-27:27);cY=center+(openUpper?27:-27);
+ }
+ function label(position,t,val,text,cl=''){
+   const s=price(val);
+   return `<div class="quote ${position}" style="top:${t/192*100}%"><span>${text}</span><b class="${cl}" style="${s.length>9?'font-size:.82rem':''}">${esc(s)}</b></div>`
+ }
+ return `<div class="candleBox">
+ <svg viewBox="0 0 300 192" preserveAspectRatio="none" aria-label="K 线示意" role="img">
+ <g stroke="var(--hint)" opacity=".65" stroke-dasharray="3 3" stroke-width="1.1" fill="none">
+ <path d="M150 ${y(r.h)} L172 ${top} H226 M150 ${y(r.l)} L172 ${bottom} H226"/>
+ <path d="M134 ${y(r.o)} L109 ${oY} H76 M134 ${y(r.c)} L109 ${cY} H76"/></g>
+ <path d="M150 ${y(r.h)} V${y(r.l)}" stroke="${paint(r.ret)}" stroke-width="2.7" stroke-linecap="round"/>
+ <rect x="133" y="${start}" width="34" height="${Math.max(end-start,2)}" fill="${paint(r.ret)}" rx="2.5"/>
+ </svg>${label('l',oY,r.o,'开盘')+label('l',cY,r.c,'收盘',tones(r.ret))+label('r',top,r.h,'最高')+label('r',bottom,r.l,'最低')}</div>`;
+}
+function renderDetail(){
+  $('#which').textContent=selected<0?'—':'K'+(selected+1);
+  $('#prev').disabled=selected<1;$('#next').disabled=selected>=rows.length-1;
+  let r=rows[selected];
+  $('#detail').innerHTML=r?candle(r)+`<div class="stats"><div>最大上行<strong class="${tones(r.up)}">${pct(r.up)}</strong></div><div>最大下行<strong class="${tones(r.dn)}">${pct(r.dn)}</strong></div></div>`:'<div class="empty">'+icon('chart')+'添加数据后显示单根 K 线</div>';
+}
+
+function nice(v){
+  if(!(v>0))return 1;
+  const m=10**Math.floor(Math.log10(v));
+  return ([1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(a=>a*m>=v-1e-14)??10)*m;
+}
+function renderChart(){
+ const el=$('#chart'),legend=$('#legend'),tip=$('#plotTip');tip.hidden=true;
+ const w=el.clientWidth,h=el.clientHeight;
+ const slots=w<450?6:10;
+ const n=rows.length;
+ const from=Math.max(0,Math.min(n-slots,Math.floor(selected/slots)*slots)),end=Math.min(n,from+slots);
+ const list=rows.slice(from,end);
+ legend.innerHTML=`<label class="key barChoice"><i class="squares ${bar==='vol'?'volMark':''}"></i><select aria-label="柱状图指标" id="barChoose">${Object.entries(barNames).map(([k,v])=>'<option value="'+k+'" '+(bar===k?'selected':'')+'>'+v+'</option>').join('')}</select>${icon('down')}</label><span class="key"><i class="circle"></i>${metricNames[metric]}</span>`+(n>slots?`<div class="pages"><button class="icon" id="older" aria-label="前一组" ${from===0?'disabled':''}>${icon('left')}</button>K${from+1}–K${end}<button class="icon" aria-label="后一组" id="newer" ${end>=n?'disabled':''}>${icon('right')}</button></div>`:'');
+ $('#barChoose').onchange=e=>{bar=e.target.value;renderChart()};
+ if(n>slots){$('#older').onclick=()=>select(Math.max(from-slots,0));$('#newer').onclick=()=>select(Math.min(n-1,from+slots+slots-1))}
+ if(!n||!w){el.innerHTML='<div class="empty">'+icon('chart')+'录入 K 线后查看量价对照</div>';return}
+ const ys=list.map(r=>r[metric]).filter(v=>v!==null);
+ const ds=list.map(r=>r[bar]).filter(v=>v!==null);
+ function extrema(a){return [Math.max(0,...a),Math.max(0,...a.map(v=>-v))]}
+ const [p1,n1]=extrema(ds),[p2,n2]=extrema(ys);
+ const ratio=(p,n)=>p+n>0?p/(p+n):null;
+ const rs=[ratio(p1,n1),ratio(p2,n2)].filter(v=>v!==null);
+ const pos=!rs.length?2:Math.round(4*rs.reduce((a,b)=>a+b,0)/rs.length);
+ const high=p1+p2===0?0:n1+n2===0?4:Math.min(3,Math.max(1,pos)),low=4-high;
+ const step1=nice(Math.max(p1/(high||1),n1/(low||1)));
+ const step2=nice(Math.max(p2/(high||1),n2/(low||1)));
+ const lm=w<450?39:50,rm=w<450?46:56;
+ const width=w-lm-rm,dx=width/list.length,barW=Math.min(dx*.39,w<450?24:48);
+ const dy=(h-42)/4,top=11,base=top+high*dy;
+ const x=i=>lm+(i+.5)*dx;
+ const y=(v,step)=>base-dy*v/step;
+ const clean=v=>Number(v.toPrecision(5));
+ function axis(v,suffix=''){
+    const a=Math.abs(v),k=a>=1e6?'M':a>=1e3?'K':'';
+    let q=clean(a/(k==='M'?1e6:k==='K'?1e3:1));
+    return (v<0?'−':'')+(String(q).length>5?q.toExponential(0):q)+k+suffix;
+ }
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${barNames[bar]} 柱状图与${metricNames[metric]}折线图">
+ <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--plot)" stop-opacity=".13"/><stop offset="1" stop-color="var(--plot)" stop-opacity=".01"/></linearGradient>
+ <linearGradient id="negFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--green)" stop-opacity=".84"/><stop offset="1" stop-color="var(--green)" stop-opacity=".59"/></linearGradient>
+ <linearGradient id="volFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#9871ee"/><stop offset="1" stop-color="#9871ee" stop-opacity=".48"/></linearGradient><linearGradient id="posFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--red)" stop-opacity=".78"/><stop offset="1" stop-color="var(--red)" stop-opacity=".94"/></linearGradient></defs>`;
+ for(let j=0;j<=4;j++){
+   const py=top+j*dy,t=high-j;
+   svg+=`<line x1="${lm}" y1="${py}" x2="${w-rm}" y2="${py}" stroke="${j===high?'var(--hint)':'var(--grid)'}" stroke-width="${j===high?'1.1':'1'}" stroke-dasharray="${j===high?'none':'3 4'}" opacity="${j===high?.65:1}"/>
+   <text x="0" y="${py+4}">${ds.length?axis(t*step1):'—'}</text><text x="${w}" text-anchor="end" y="${py+4}">${ys.length?axis(t*step2,'%'):'—'}</text>`;
+ }
+ const points=[];
+ list.forEach((r,i)=>{
+    const v=r[bar];const py=y(v??0,step1),px=x(i),a=from+i===selected;
+    const round=Math.min(4,barW/3,Math.abs(py-base)/2);
+    const z=v<0?-round:round;
+    if(v==null)svg+=`<text x="${px}" y="${base===top?base+16:base-7}" text-anchor="middle">—</text>`;
+    if(v!=null&&v!==0)svg+=`<path d="M${px-barW/2} ${base} V${py+z} q0 ${-z} ${round} ${-z} h${barW-2*round} q${round} 0 ${round} ${z} V${base}Z" fill="url(#${bar==='vol'?'volFill':v<0?'negFill':'posFill'})"/>`;
+    if(a)svg+=`<line x1="${px}" x2="${px}" y1="${top-4}" y2="${top+4*dy+4}" stroke="var(--plot)" opacity=".38" stroke-dasharray="3 4"/>`;
+    svg+=`<text x="${px}" y="${h-5}" text-anchor="middle" class="${a?'selected':''}">K${from+i+1}</text>`;
+    points.push(r[metric]===null?null:[px,y(r[metric],step2)]);
+ });
+ let group=[];
+ function drawLine(){
+    if(group.length>1){
+      const path='M'+group.map(([x,y])=>x+' '+y).join(' L');
+      svg+=`<path d="${path} L${group.at(-1)[0]} ${top+4*dy} H${group[0][0]}Z" fill="url(#tint)"/><path d="${path}" fill="none" stroke="var(--plot)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>`;
+    }
+    group=[];
+ }
+ points.forEach(p=>p?group.push(p):drawLine());drawLine();
+ points.forEach((p,i)=>{
+   if(!p)return;
+   if(from+i===selected)svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="var(--plot)" opacity=".14"/>`;
+   svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--paper)" stroke="var(--plot)" stroke-width="2.5"/>`;
+ });
+ el.innerHTML=svg+'</svg>'+list.map((r,i)=>`<button class="cell" style="left:${lm+i*dx}px;width:${dx}px" aria-label="选中 K${from+i+1}，${barNames[bar]} ${barVal(r)}，${metricNames[metric]} ${pct(r[metric],metric==='eff'?3:2,metric!=='amp')}" aria-pressed="${from+i===selected}"></button>`).join('');
+ function show(i){
+    const r=list[i];
+    tip.innerHTML=`<b>K${from+i+1}</b> &nbsp; ${barNames[bar]} &nbsp; ${barVal(r)}<br>${metricNames[metric]} &nbsp; ${pct(r[metric],metric==='eff'?3:2,metric!=='amp')}`;
+    tip.hidden=false;
+    tip.style.left=(el.offsetLeft+Math.max(0,Math.min(w-tip.offsetWidth,x(i)+(x(i)<w/2?15:-tip.offsetWidth-15))))+'px';
+ }
+ el.querySelectorAll('.cell').forEach((cell,i)=>{
+   cell.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)};
+   cell.onpointerleave=()=>tip.hidden=true;cell.onfocus=()=>show(i);cell.onblur=()=>tip.hidden=true;
+   cell.onclick=()=>{
+     select(from+i);
+     if(window.innerWidth<=860){show(i);clearTimeout(show.id);show.id=setTimeout(()=>{tip.hidden=true},2200)}
+   };
+ });
+}
+
+function popup(title,content){
+  modal.innerHTML=`<div class="modalHead"><h2 id="modalTitle">${esc(title)}</h2><button type="button" aria-label="关闭" class="icon" id="cancel">${icon('close')}</button></div><div class="inner">${content}</div>`;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  $('#cancel').onclick=()=>modal.close();
+  if($('#back'))$('#back').onclick=()=>modal.close();
+}
+function confirmBox(title,msg,label,fn,exit){
+  popup(title,`<p>${esc(msg)}</p><div class="buttonRow"><button id="back">取消</button><button id="confirm" class="danger filled">${label}</button></div>`);
+  if(exit)$('#back').onclick=exit;
+  $('#confirm').onclick=()=>{modal.close();fn()};
+}
+function library(){
+  popup('我的复盘',state.books.map((b,i)=>`<div class="groupItem">
+  <button class="plain groupPick ${i===state.index?'selected':''}" data-pick="${i}">${icon(i===state.index?'done':'layers')}<span>${esc(b.name)}<em>${b.period} · ${b.rows.length} 根</em></span></button>
+  ${b.demo?`<button class="icon" data-reset="${i}" aria-label="恢复示例" title="恢复示例">${icon('reset')}</button>`:`<button class="icon" data-rename="${i}" aria-label="修改名称" title="修改名称">${icon('edit')}</button><button class="icon" data-remove="${i}" aria-label="删除复盘" title="删除复盘">${icon('trash')}</button>`}</div>`).join('')+`<button id="create" class="primary block">${icon('plus')}新建复盘</button><p>数据保存在当前浏览器。清除浏览数据或换设备前，可先导出 CSV 备份。</p>`);
+  $('#create').onclick=()=>createBook();
+  modal.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{state.index=+el.dataset.pick;selected=book().rows.length-1;view='calc';modal.close();commit()});
+  modal.querySelectorAll('[data-reset]').forEach(el=>el.onclick=()=>confirmBox('恢复初始示例','示例中的修改会被替换，其他复盘不受影响。','恢复示例',()=>{state.books[+el.dataset.reset]=makeDemo();if(state.index===+el.dataset.reset)selected=4;commit()},library));
+  modal.querySelectorAll('[data-rename]').forEach(el=>el.onclick=()=>createBook(+el.dataset.rename));
+  modal.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.remove,b=state.books[i];
+    confirmBox('删除复盘','将移除「'+b.name+'」的全部 '+b.rows.length+' 根 K 线。请先确认已备份所需数据。','删除',()=>{
+      const old=state.index;
+      state.books.splice(i,1);
+      if(old===i){state.index=0;selected=book().rows.length-1}
+      else if(old>i)state.index--;
+      commit();toast('已删除复盘',()=>{state.books.splice(i,0,b);state.index=i;selected=b.rows.length-1;commit()});
+    },library);
+  });
+}
+function createBook(i=-1){
+ const old=state.books[i];
+ popup(old?'修改复盘':'新建复盘',`<form id="newForm">
+ <label class="field"><span class="label">复盘名称</span><input autocomplete="off" id="bookName" maxlength="32" placeholder="例如 ETH/USDT · 12 月" value="${old?esc(old.name):''}" required></label>
+ <label class="field" style="margin-top:15px"><span class="label">K 线周期</span><span class="select"><select id="bookPeriod">${options(old?.period??book().period)}</select><span data-icon="down">${icon('down')}</span></span></label>
+ <p>${old?'周期用于标记这组数据，更改后不会合并或拆分 K 线。':'将建立一张空表，已有记录会保留。请从最早的一根开始录入。'}</p>
+ <div class="err" role="alert"></div>
+ <div class="buttonRow"><button type="button" id="back">取消</button><button type="submit" class="primary">${old?'保存':'创建空表'}</button></div></form>`);
+ $('#newForm').onsubmit=e=>{
+   e.preventDefault();
+   const name=$('#bookName').value.trim(),period=$('#bookPeriod').value;
+   if(!name){$('.err').textContent='请填写复盘名称';return}
+   if(state.books.some((b,j)=>b.name===name&&b.period===period&&j!==i)){$('.err').textContent='已有同名称和周期的复盘，请换个名字';return}
+   if(old){old.name=name;old.period=period}
+   else{state.books.push({name,period,rows:[]});state.index=state.books.length-1;selected=-1;view='calc';metric='ret'}
+   modal.close();commit();
+ };
+ $('#bookName').focus();
+}
+function units(){
+ return `<div class="seg" id="units"><button type="button" data-u="1000" aria-pressed="${unit===1000}">K（千）</button><button type="button" data-u="1" aria-pressed="${unit===1}">原值</button></div>`;
+}
+function setUnits(fn){
+ $('#units').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   const old=unit;
+   unit=+b.dataset.u;
+   $('#units').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+   fn(old);
+ });
+}
+const tidy=x=>Number(x.toPrecision(14));
+function editor(i=-1,keepUnit=false){
+ const b=book(),editing=i>=0,last=b.rows.at(-1);
+ const r=editing?b.rows[i]:[last?.[3]??'','','','',''];
+ if(!keepUnit)unit=editing&&Math.abs(r[4])<1000?1:1000;
+ const prevOI=(editing?b.rows[i-1]:last)?.[6]??null;
+ const key=editing?i+1:b.rows.length+1;
+ popup((editing?'编辑':'添加')+' K'+key+' · '+b.period,`<form id="rowForm">
+ ${b.demo?'<div class="note">当前为模拟数据。<button type="button" class="plain" id="goBlank">新建空白复盘</button></div>':''}
+ <div class="formGrid">${['开盘价','最高价','最低价','收盘价'].map((s,j)=>`<label class="field"><span class="label">${s}</span><input id="p${j}" autocomplete="off" inputmode="decimal" required value="${r[j]}" placeholder="${j===0?'开盘':j===1?'最高':j===2?'最低':'收盘'}" enterkeyhint="next"></label>`).join('')}</div>
+ <div class="fieldTop"><span class="label">下方数量单位</span>${units()}</div>
+ <div class="formGrid amounts">
+ ${['Delta','成交量','收盘 OI','期初 OI'].map((text,k)=>`<label class="field"><span class="label">${text}${k?'<small>选填</small>':''}</span><span class="dInput"><input id="${['delta','vol','oi','baseOI'][k]}" inputmode="decimal" autocomplete="off" ${k===0?'required':''} value="${r[k+4]!=null?tidy(r[k+4]/unit):''}" placeholder="${['如 −8','如 198','如 372.6','沿用前收'][k]}"><span class="dUnit">${unit===1?'':'K'}</span></span></label>`).join('')}
+ </div>
+ <div class="fieldTop valNote"><span class="note" id="realDelta"></span><button id="flip" class="plain" type="button">± Delta 正负</button></div>
+ <div class="oiSummary" id="oiPreview"></div>
+ <div id="live" class="preview"></div><div class="mobileRanges" id="mobileRanges"></div>
+ <div class="err" role="alert" id="rowError"></div>
+ <div class="buttonRow">
+ ${editing?`<button type="button" id="removeRow" class="plain danger">${icon('trash')}删除</button><div class="space"></div><button type="button" id="back">取消</button>`:'<button type="button" id="again">保存并继续</button>'}
+ <button class="primary" type="submit">保存</button></div></form>`);
+ if($('#goBlank'))$('#goBlank').onclick=()=>createBook();
+ const input=$('#delta'),form=$('#rowForm');
+ const amountInputs=[input,$('#vol'),$('#oi'),$('#baseOI')];
+ function values(){return [...[0,1,2,3].map(j=>Calc.num($('#p'+j).value)),...amountInputs.map((el,n)=>n===0?Calc.delta(el.value,unit):Calc.optional(el.value,unit))]}
+ function live(){
+   const row=values(),d=row[4];
+   $('#rowError').textContent='';
+   $('#baseOI').placeholder=prevOI==null?'无前值':('沿用 '+tidy(prevOI/unit));
+   const liveOI=Calc.calc(row,prevOI);
+   const validOI=Number.isFinite(liveOI.diff)&&row[6]>=0&&liveOI.opening>=0;
+   $('#oiPreview').innerHTML=`<span>${row[7]!=null?'手填期初':prevOI!=null?'沿用前收':'暂无期初'} ${Number.isFinite(liveOI.opening)?unsigned(liveOI.opening):''}</span><strong class="${validOI?tones(liveOI.diff):''}">ΔOI ${validOI?fmtD(liveOI.diff):'—'}${validOI&&Number.isFinite(liveOI.oiPct)?' · '+pct(liveOI.oiPct):''}</strong>`;
+   $('#realDelta').textContent=Number.isFinite(d)?'Delta 原值 '+tidy(d).toLocaleString('en-US',{maximumFractionDigits:10}):unit===1?'净买为正，净卖为负':'填 −8 表示 −8,000';
+   let v=row.slice(0,4).every(x=>Number.isFinite(x))&&!Calc.check([...row.slice(0,4),0])?Calc.calc(row):null;
+   $('#mobileRanges').innerHTML=v?'最大上行 <span class="up">'+pct(v.up)+'</span>　 最大下行 <span class="dn">'+pct(v.dn)+'</span>':'';
+   $('#live').innerHTML=[['涨跌幅',v?.ret],['振幅',v?.amp],['每 1K 涨跌',v?.eff]].map(([s,val],j)=>`<label>${s}<b class="${j===1?'':tones(val)}">${Number.isFinite(val)?pct(val,j===2?3:2,j!==1):'—'}</b></label>`).join('');
+ }
+ setUnits(old=>{
+   amountInputs.forEach(el=>{const v=Calc.delta(el.value,old);if(Number.isFinite(v))el.value=tidy(v/unit)});
+   form.querySelectorAll('.dUnit').forEach(el=>el.textContent=unit===1?'':'K');live()
+ });
+ form.oninput=live;live();
+ form.onkeydown=e=>{
+    if(e.key==='Enter'&&/^p[0-3]$/.test(e.target.id)){
+      e.preventDefault();const j=Number(e.target.id[1]);const nextField=j===3?input:$('#p'+(j+1));nextField.focus();nextField.select();
+    }
+ };
+ $('#flip').onclick=()=>{const v=input.value.trim();input.value=/^[-−－]/.test(v)?v.slice(1):'-'+v.replace(/^[＋+]/,'');input.focus();live()};
+ function save(more){
+   const row=values(),err=Calc.check(row);
+   if(err){$('#rowError').textContent=err;return}
+   if(!editing&&b.rows.length>=2000){$('#rowError').textContent='已满 2,000 根，请新建一组复盘';return}
+   if(editing)b.rows[i]=row;else b.rows.push(row);
+   selected=key-1;commit();
+   if(!more){modal.close();toast(safe?'K'+key+' 已保存':'无法保存到本机，请导出 CSV')}
+   else{editor(-1,true);$('#p1').focus()}
+ }
+ form.onsubmit=e=>{e.preventDefault();save(false)};
+ if($('#again'))$('#again').onclick=()=>save(true);
+ if($('#removeRow'))$('#removeRow').onclick=()=>confirmBox('删除 K'+key+'？','后面的 K 线将重新编号，自动计算的 OI 变化会按新顺序更新。','删除',()=>{
+   const item=b.rows.splice(i,1)[0];
+   selected=Math.min(i,b.rows.length-1);commit();
+   toast('已删除 K'+key,()=>{b.rows.splice(i,0,item);state.index=state.books.indexOf(b);selected=i;commit()})
+ },()=>editor(i));
+}
+function importRows(){
+ unit=1000;
+ popup('批量导入',`<p>每行一根，按时间从早到晚排列。先填开、高、低、收、Delta，再按需填成交量、收盘 OI、期初 OI。用逗号分隔，留空保留逗号。</p>
+ <button class="block" id="choose">${icon('upload')}选择 CSV 或 TXT 文件</button>
+ <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain">
+ <div class="field" style="margin-top:16px"><div class="fieldTop"><label for="multi">开高低收及数量</label>${units()}</div>
+ <textarea id="multi" rows="4" spellcheck="false" placeholder="100,100.4,96.6,97,-8K,85K,372K,368K&#10;97,97.77,94.8,95.06,-12K,104K,379.5K"></textarea></div>
+ <div class="note">所选单位对所有数量列生效，带 K 或 M 的值会自动换算。本站导出的 CSV 使用原值，导入时会自动识别。</div>
+ <label class="field"><span class="label">导入到</span><span class="select"><select id="destination"><option value="fresh">新建复盘（${book().period}）</option><option value="append">追加至「${esc(book().name)}」</option></select><span data-icon="down">${icon('down')}</span></span></label>
+ <input type="text" id="importName" aria-label="复盘名称" maxlength="32" style="margin-top:10px" placeholder="复盘名称，留空自动命名">
+ <div class="err" role="alert"></div><div class="buttonRow"><button id="back">取消</button><button class="primary" id="applyImport">导入</button></div>`);
+ const file=$('#file'),area=$('#multi'),dest=$('#destination'),title=$('#importName');
+ const err=$('.err');
+ const refresh=()=>{err.textContent='';const n=area.value.trim().split(/\r?\n/).filter(l=>l.trim()&&!/序号|开盘|open|delta|Δ/i.test(l)).length;$('#applyImport').textContent=n?'导入 '+n+' 根':'导入'};
+ setUnits(refresh);area.oninput=refresh;
+ dest.value=!book().rows.length&&!book().demo?'append':'fresh';
+ dest.onchange=()=>{title.hidden=dest.value==='append';refresh()};dest.onchange();
+ $('#choose').onclick=()=>file.click();
+ file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   if(f.size>3e6){err.textContent='文件超过 3 MB，请拆分后导入';return}
+   try{area.value=await f.text();title.value=f.name.replace(/\.[^./]+$/,'').slice(0,32);refresh()}catch{err.textContent='文件读取失败，请粘贴内容'}
+ };
+ $('#applyImport').onclick=()=>{
+   let data;
+   try{data=Calc.parse(area.value,unit)}catch(e){err.textContent=e.message;return}
+   const fresh=dest.value==='fresh';
+   if(data.length+(fresh?0:book().rows.length)>2000){err.textContent='每组最多 2,000 根，请分组导入';return}
+   if(fresh){
+     const name=title.value.trim()||'复盘 '+state.books.length;
+     let finalName=name,counter=2;
+     while(state.books.some(b=>b.name===finalName&&b.period===book().period))finalName=name+' ('+(counter++)+')';
+     state.books.push({name:finalName,period:book().period,rows:data});state.index=state.books.length-1
+   }else book().rows.push(...data);
+   selected=book().rows.length-1;view='calc';
+   modal.close();commit();toast('已导入 '+data.length+' 根 K 线')
+ };
+}
+function exportRows(){
+  if(!book().rows.length)return;
+  const a=document.createElement('a');
+  const file=new Blob([Calc.csv(book().rows)],{type:'text/csv;charset=utf-8'});
+  a.href=URL.createObjectURL(file);
+  a.download=book().name.replace(/[\\/:*?"<>|]/g,'_')+'_'+book().period.replace(' ','')+'.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),45000);
+}
+function help(){
+ popup('计算说明',`<dl class="rules">
+ <dt>Delta · 净主动成交量</dt><dd>主动买入量减去主动卖出量。正值为净主动买入，负值为净主动卖出。1K = 1,000 个成交量单位。选择 K 时，−8 表示 −8,000。红色表示正值或上涨，绿色表示负值或下跌。</dd>
+ <dt>成交量与收盘 OI</dt><dd>成交量为整根 K 线的总成交量，与 Delta 使用相同单位。收盘 OI 为这根结束时的未平仓量，前后使用同一交易所、合约和计量单位。可留空，缺失显示「—」。</dd>
+ <dt>OI 变化（ΔOI）</dt><dd>收盘 OI − 期初 OI。期初默认用紧邻上一根的收盘 OI，手填优先。首根或漏记后请手填期初。变化率 = ΔOI ÷ 期初 OI × 100%。期初为零不计算变化率。</dd>
+ <dt>涨跌幅</dt><dd>（收盘价 − 开盘价）÷ 开盘价 × 100%</dd>
+ <dt>振幅</dt><dd>（最高价 − 最低价）÷ 开盘价 × 100%<br>本表以本根开盘价为基准。表内蓝色短条按本组最大振幅等比显示。</dd>
+ <dt>每 1K 涨跌</dt><dd>涨跌幅 ÷（|Delta 原值| ÷ 1,000）。价格方向保留。比如 −3.00% ÷ 8 = −0.375%。Delta 为 0 时显示「—」，接近 0 时比值会被放大。</dd>
+ <dt>最大上行与最大下行</dt><dd>（最高价 − 开盘价）÷ 开盘价 × 100%<br>（最低价 − 开盘价）÷ 开盘价 × 100%</dd>
+ <dt>量价对照图</dt><dd>点击图例可切换左轴的 Delta、成交量或 ΔOI 柱，右轴对应所选指标的蓝色折线。点按某一柱查看读数。序号按录入顺序排列，切换周期只改变标注。</dd>
+ </dl><p>建议在同一品种、交易所、周期和成交量单位下比较。这些数值描述同一时间段的变化，不能单独证明价格变动的原因。</p>
+ <button id="back" class="primary block">知道了</button>`);
+}
+function setTheme(){
+ const dark=document.documentElement.dataset.theme==='dark';
+ $('#theme').innerHTML=icon(dark?'sun':'moon');$('#theme').title=dark?'浅色模式':'深色模式';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#10141c':'#f5f7fb';
+}
+$('#theme').onclick=()=>{const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=mode;try{localStorage.setItem('qf-theme:'+((location.pathname||'/').replace(/\/index\.html$/i,'/')),mode)}catch{}setTheme()};
+$('#period').onchange=e=>{book().period=e.target.value;commit();toast('已修改周期标注，原始数据不变')};
+$('#add').onclick=()=>editor();$('#new').onclick=()=>createBook();$('#library').onclick=library;
+$('#import').onclick=importRows;$('#export').onclick=exportRows;$('#formula').onclick=$('#help').onclick=help;
+$('#prev').onclick=()=>select(selected-1);$('#next').onclick=()=>select(selected+1);
+$('#views').onclick=e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;render()}};
+$('#metrics').onclick=e=>{const b=e.target.closest('[data-metric]');if(b){metric=b.dataset.metric;render()}};
+let resizeId;
+window.addEventListener('resize',()=>{cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(()=>{renderChart();fitColumns()})});
+setTheme();store();render();
+
+
+</script>
+<script>
+'use strict';
+(()=>{
+ const local=!/^https?:$/.test(location.protocol);
+ const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+ let stage='检查浏览器支持';
+ let ready=false,failed=false,installer=null,installed=standalone(),checking=false;
+ const control=$('#offline');
+ function status(){
+   control.dataset.ready=String(ready);
+   control.title=failed?'离线准备失败 · '+stage:'离线使用、安装和备份';
+   control.querySelector('[data-icon]').innerHTML=icon(ready?'done':failed?'info':'download');
+   $('#offlineLabel').textContent=local?'备份':ready?(navigator.onLine?'离线就绪':'离线使用'):failed?'离线设置':'准备离线';
+   if(!modal.open||!$('#offlinePanel'))return;
+   const message=local?'已打开单文件版。保留这份 HTML 即可离线使用。':ready?'离线所需文件已保存在这台设备上。':failed?'未能完成「'+stage+'」。请用 Chrome 联网重新打开，也可以下载单文件版。':'正在保存离线文件，请保持联网，直到显示「离线就绪」。';
+   $('#deviceState').innerHTML=icon(ready?'done':'info')+'<span>'+message+'</span>';
+   $('#installNow').hidden=!installer||installed||!ready;
+   $('#android').hidden=installed||local;
+   $('#installed').hidden=!installed||local;
+ }
+ async function probe(){
+   if(local||checking)return;
+   checking=true;
+   try{
+     if(!navigator.serviceWorker||!window.isSecureContext)throw Error();
+     const sw=navigator.serviceWorker;stage='检查本机版本';
+     const existing=await sw.getRegistration('./');
+     let reg=existing;
+     const scope=new URL('./',location.href).href;
+     if(existing?.scope!==scope)reg=null;
+     if(!reg?.active||navigator.onLine){
+       stage="注册离线服务";try{reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})}
+       catch(e){if(!reg?.active)throw e}
+     }
+     if(!reg)throw Error('浏览器未允许注册');
+     const pending=reg.installing||reg.waiting;
+     stage=pending?'安装离线文件':'等待离线服务';
+     if(pending)pending.addEventListener('statechange',()=>{
+       if(pending.state==='redundant')stage='安装未完成';
+       if(pending.state==='activating')stage='启用离线服务';
+     });
+     const worker=reg.active||await new Promise((resolve,reject)=>{
+       const until=setTimeout(()=>reject(Error('尚未完成')),30000);
+       const check=()=>{
+         if(reg.active){clearTimeout(until);resolve(reg.active)}
+         else if(pending?.state==='redundant'){clearTimeout(until);reject(Error('请重试'))}
+       };
+       pending?.addEventListener('statechange',check);
+       sw.ready.then(check,()=>{});
+       check();
+     });
+     stage='检查缓存完整性';
+     const complete=await new Promise(resolve=>{
+       const channel=new MessageChannel();
+       const timer=setTimeout(()=>{channel.port1.close();resolve(false)},6000);
+       channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data===true)};
+       worker.postMessage('offline-check',[channel.port2]);
+     });
+     if(!complete&&reg.active)reg.update().catch(()=>{});
+     ready=complete;failed=!complete;
+    }catch(e){failed=true;ready=false;if(e?.name)stage+=' · '+e.name}
+   finally{checking=false;status()}
+ }
+ function download(){
+   const data=JSON.stringify({format:'cory-flow-backup',version:2,...state},null,2);
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+   a.download='量价复盘-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }
+ function open(){
+   popup('离线使用与备份',`<section id="offlinePanel">
+   <div class="deviceState" id="deviceState"></div>
+   <button id="installNow" class="primary block" hidden>安装到主屏幕</button>
+   <p id="android"><b>安卓手机</b>　用 Chrome 打开本站，点右上角 ⋮，选择「添加到主屏幕」或「安装并创建快捷方式」，再点「安装」。首次安装后联网打开一次，确认离线就绪。</p>
+   <p id="installed" hidden>已按应用方式打开。可在显示「离线就绪」后开启飞行模式，关闭应用，再点主屏幕图标验证。</p>
+   ${local?'':'<p><a href="./index.html" download="量价复盘-离线版.html">下载单文件离线版</a>　可另外保存到手机。单文件版与网站的记录分开存放，用下方备份迁移。</p>'}
+   <h3>本机数据</h3>
+   <p>共 ${state.books.length} 组复盘，${state.books.reduce((n,b)=>n+b.rows.length,0)} 根 K 线。${safe?'记录只保存在当前浏览器。清除站点数据或更换设备前请备份。':'当前无法保存到本机，请在关闭前导出备份。'}</p>
+   <div class="actions"><button id="backup">${icon('download')}备份全部</button><button id="recover">${icon('upload')}恢复备份</button></div>
+   <input type="file" id="jsonFile" accept=".json,application/json">
+   <div class="err" role="alert" id="restoreError"></div>
+   <p>备份使用 JSON 文件。恢复时会新增复盘，保留已有内容。离线可手动录入或导入 CSV，不会自动获取行情。</p></section>`);
+   status();
+   $('#installNow').onclick=async()=>{
+     if(!installer)return;
+     const p=installer;installer=null;
+     try{await p.prompt();await p.userChoice}catch{}status();
+   };
+   $('#backup').onclick=download;
+   const file=$('#jsonFile'),error=$('#restoreError');
+   $('#recover').onclick=()=>file.click();
+   file.onchange=async()=>{
+     const f=file.files[0];if(!f)return;
+     file.value='';error.textContent='';
+     if(f.size>20000000){error.textContent='文件过大，请选择本站的 JSON 备份。';return}
+     let copies;
+     try{copies=Calc.restore(await f.text(),state.books,periods)}
+     catch{error.textContent='文件格式或数据无效，请选择「备份全部」生成的 JSON。';return}
+     if(!modal.open||!file.isConnected)return;
+     popup('恢复复盘',`<p>将新增 ${copies.books.length} 组复盘。遇到同名记录会自动改名，现有数据全部保留。</p>
+      <div class="buttonRow"><button id="back">取消</button><button class="primary" id="doRestore">确认恢复</button></div>`);
+     $('#doRestore').onclick=()=>{
+       state.index=state.books.length+copies.index;
+       state.books=state.books.concat(copies.books);
+       selected=book().rows.length-1;view='calc';modal.close();commit();
+       toast(safe?'已恢复 '+copies.books.length+' 组复盘':'仅临时载入，请先保留原备份文件');
+     };
+   };
+ }
+ control.onclick=open;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;status()});
+ window.addEventListener('appinstalled',()=>{installed=true;installer=null;status()});
+ window.addEventListener('online',()=>{status();if(!ready)probe()});
+ window.addEventListener('offline',status);
+ if(!local&&navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',probe);
+ status();probe();
+})();
+
+</script>
+</body></html>
